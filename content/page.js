@@ -27,7 +27,9 @@
   // ---------- Текст из DOM ----------
   // innerText у клонов не работает (нет раскладки), а textContent склеивает ячейки таблиц.
   // Поэтому свой обход: блоки → перенос строки, ячейки → табуляция, картинки → alt, формулы → aria-label.
-  function nodeText(root, skip = null) {
+  // marks: Map(поле → '[поле 1]') — поле ввода/списка заменяется меткой прямо в тексте,
+  // чтобы модель видела, к какому месту условия относится каждое поле
+  function nodeText(root, skip = null, marks = null) {
     const out = [];
     const walk = (node) => {
       if (node.nodeType === Node.TEXT_NODE) {
@@ -36,6 +38,10 @@
       }
       if (node.nodeType !== Node.ELEMENT_NODE) return;
       const el = /** @type {Element} */ (node);
+      if (marks?.has(el)) {
+        out.push(` ${marks.get(el)} `);
+        return;
+      }
       if (skip?.has(el) || el.hasAttribute(ATTR_UI) || SKIP_TAGS.has(el.tagName.toUpperCase())) return;
       if (el.matches('.accesshide, .sr-only, .visually-hidden, [aria-hidden="true"]:not(mjx-container)')) return;
       if (el.tagName === 'INPUT') return;
@@ -210,24 +216,36 @@
         }
       }
 
-      // Сопоставление (Moodle «На соответствие»): каждая строка с select — отдельный подвопрос
-      for (const sel of selects) {
-        if (questions.length >= MAX_QUESTIONS) break;
-        const opts = [...sel.options].map((o) => o.textContent.trim()).filter((t) => t && !JUNK_OPTION.test(t));
-        if (opts.length < 2) continue;
-        const row = sel.closest('tr, li, .form-group, div') || sel.parentElement;
-        const rowText = nodeText(row, new Set([sel]));
-        const n = questions.length + 1;
-        sel.setAttribute(ATTR_O, `${n}:select`);
-        questions.push({ n, kind: 'select', text: clip(`${base}\nСтрока: ${rowText}`, MAX_Q_TEXT), options: opts.map((t) => clip(t, MAX_OPT_TEXT)) });
-      }
-
-      // Поле для ввода (число, короткий ответ): подсказка появится рядом
-      if (texts.length && !choices.length && !selects.length) {
-        const n = questions.length + 1;
-        if (!base || base.length < 5) continue;
-        texts[0].setAttribute(ATTR_O, `${n}:text`);
-        questions.push({ n, kind: 'text', text: base, options: [] });
+      // Поля внутри условия: выпадающие списки (сопоставление, «выбор пропущенных слов») и поля ввода.
+      // Каждое поле помечается в тексте условия как [поле N] прямо на своём месте — иначе при двух полях
+      // в одном вопросе модель не понимает, какое из них какое (x_r / x_s в симплекс-методе).
+      const validSelects = selects.filter((sel) => [...sel.options].filter((o) => o.textContent.trim() && !JUNK_OPTION.test(o.textContent.trim())).length >= 2);
+      const fields = [...validSelects, ...(choices.length ? [] : texts)]
+        .sort((x, y) => (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      if (fields.length) {
+        const marks = new Map(fields.map((f, i) => [f, fields.length > 1 ? `[поле ${i + 1}]` : '[поле]']));
+        const skip = new Set(optionEls);
+        container.querySelectorAll('.info, .im-controls, .submitbtns, .outcome, .validationerror').forEach((e) => skip.add(e));
+        const fieldText = clip(nodeText(container, skip, marks), MAX_Q_TEXT * 2);
+        if (fieldText.length >= 5) {
+          for (const f of fields) {
+            if (questions.length >= MAX_QUESTIONS) break;
+            const mark = marks.get(f);
+            // Подпись для окошка: текст прямо перед полем, например «x_r = [поле 1]»
+            const at = fieldText.indexOf(mark);
+            const before = at > 0 ? fieldText.slice(Math.max(0, at - 40), at).split('\n').pop().trim() : '';
+            const label = `${before} ${mark}`.trim();
+            const n = questions.length + 1;
+            if (f.tagName === 'SELECT') {
+              const opts = [...f.options].map((o) => o.textContent.trim()).filter((t) => t && !JUNK_OPTION.test(t));
+              f.setAttribute(ATTR_O, `${n}:select`);
+              questions.push({ n, kind: 'select', label, ctx: fieldText, ask: `Выберите значение для ${mark}.`, text: `${fieldText}\nВыберите значение для ${mark}.`, options: opts.map((t) => clip(t, MAX_OPT_TEXT)) });
+            } else {
+              f.setAttribute(ATTR_O, `${n}:text`);
+              questions.push({ n, kind: 'text', label, ctx: fieldText, ask: `Введите значение для ${mark}.`, text: `${fieldText}\nВведите значение для ${mark}.`, options: [] });
+            }
+          }
+        }
       }
     }
 
