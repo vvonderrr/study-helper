@@ -55,6 +55,7 @@ async function load() {
   $('maxTokens').value = s.maxTokens;
   $('historyLimit').value = s.historyLimit;
   $('useKb').checked = s.useKb !== false;
+  $('deepThink').checked = s.deepThink === true;
   highlightProvider();
 }
 
@@ -85,6 +86,7 @@ form.addEventListener('submit', async (e) => {
       cloudBaseUrl: $('cloudBaseUrl').value.trim() ? normalizeBaseUrl($('cloudBaseUrl').value) : '',
       answerMode: $('answerMode').value === 'full' ? 'full' : 'short',
       useKb: $('useKb').checked,
+      deepThink: $('deepThink').checked,
       contextLength: readNumber('contextLength', 2048, 262144, 'Контекст модели', true),
       temperature: readNumber('temperature', 0, 1, 'Температура'),
       maxTokens: readNumber('maxTokens', 256, 64000, 'Макс. токенов', true),
@@ -384,6 +386,12 @@ $('useKb').addEventListener('change', async () => {
   const current = await getSettings();
   await store.set({ [KEYS.SETTINGS]: { ...current, useKb: $('useKb').checked } });
   setKbProgress($('useKb').checked ? 'База знаний включена' : 'База знаний выключена');
+});
+
+// Размышление включается/выключается сразу, без кнопки «Сохранить»
+$('deepThink').addEventListener('change', async () => {
+  const current = await getSettings();
+  await store.set({ [KEYS.SETTINGS]: { ...current, deepThink: $('deepThink').checked } });
 });
 
 // Проверка поиска: видно, какие фрагменты получит модель на такой вопрос

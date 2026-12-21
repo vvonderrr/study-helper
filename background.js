@@ -521,6 +521,19 @@ async function bumpAttempts(msgId, chatId) {
   });
 }
 
+// Текст ошибки «не хватило токенов» — с подсказкой под конкретного провайдера
+function lengthErrorText(settings) {
+  if (settings.provider === 'local') {
+    return 'Модель не успела досчитать до ответа за лимит токенов. Увеличьте «Макс. токенов ответа» ' +
+      '(и Context Length в LM Studio) или переключитесь в режим «Подробно».';
+  }
+  if (settings.deepThink) {
+    return 'Модель слишком долго размышляла и не успела ответить. Выключите «Размышление» в настройках ' +
+      'или увеличьте «Макс. токенов ответа».';
+  }
+  return 'Модель не успела дописать ответ за лимит токенов. Увеличьте «Макс. токенов ответа» в настройках.';
+}
+
 async function runJob(chatId, msgId) {
   if (inflight.has(msgId)) return; // защита от двойного запуска (resume + send)
   const controller = new AbortController();
@@ -565,15 +578,13 @@ async function runJob(chatId, msgId) {
       acc = result.text;
       details = result.details;
       if (!acc.trim() && stopReason === 'length') {
-        throw new Error('Модель не успела досчитать до ответа за лимит токенов. Увеличьте «Макс. токенов ответа» ' +
-          '(и Context Length в LM Studio) или переключитесь в режим «Подробно».');
+        throw new Error(lengthErrorText(settings));
       }
     }
 
     if (!acc.trim()) {
       if (stopReason === 'length' || hiddenOnly) {
-        throw new Error('Модель не успела досчитать до ответа за лимит токенов. Увеличьте «Макс. токенов ответа» ' +
-          '(и Context Length в LM Studio) или переключитесь в режим «Подробно».');
+        throw new Error(lengthErrorText(settings));
       }
       throw new Error('Модель вернула пустой ответ');
     }
