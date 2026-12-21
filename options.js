@@ -55,7 +55,6 @@ async function load() {
   $('maxTokens').value = s.maxTokens;
   $('historyLimit').value = s.historyLimit;
   $('useKb').checked = s.useKb !== false;
-  $('autoPage').checked = s.autoPage !== false;
   highlightProvider();
 }
 
@@ -86,7 +85,6 @@ form.addEventListener('submit', async (e) => {
       cloudBaseUrl: $('cloudBaseUrl').value.trim() ? normalizeBaseUrl($('cloudBaseUrl').value) : '',
       answerMode: $('answerMode').value === 'full' ? 'full' : 'short',
       useKb: $('useKb').checked,
-      autoPage: $('autoPage').checked,
       contextLength: readNumber('contextLength', 2048, 262144, 'Контекст модели', true),
       temperature: readNumber('temperature', 0, 1, 'Температура'),
       maxTokens: readNumber('maxTokens', 256, 64000, 'Макс. токенов', true),
@@ -386,12 +384,6 @@ $('useKb').addEventListener('change', async () => {
   const current = await getSettings();
   await store.set({ [KEYS.SETTINGS]: { ...current, useKb: $('useKb').checked } });
   setKbProgress($('useKb').checked ? 'База знаний включена' : 'База знаний выключена');
-});
-
-// Автоответ включается/выключается сразу, без кнопки «Сохранить»
-$('autoPage').addEventListener('change', async () => {
-  const current = await getSettings();
-  await store.set({ [KEYS.SETTINGS]: { ...current, autoPage: $('autoPage').checked } });
 });
 
 // Проверка поиска: видно, какие фрагменты получит модель на такой вопрос

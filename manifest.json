@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ТПР-Эксперт",
   "short_name": "ТПР-Эксперт",
-  "version": "1.6.3",
+  "version": "1.7.0",
   "description": "Чат с ИИ-экспертом по теории принятия решений: текст и изображения, фоновая генерация, сохранение состояния.",
   "action": {
     "default_popup": "popup.html",
@@ -41,8 +41,7 @@
     "http://127.0.0.1/*",
     "https://dashscope-intl.aliyuncs.com/*",
     "https://*.maas.aliyuncs.com/*",
-    "https://api.deepseek.com/*",
-    "https://sdo.tusur.ru/*"
+    "https://api.deepseek.com/*"
   ],
   "optional_host_permissions": [
     "https://*/*"
@@ -56,19 +55,7 @@
       "suggested_key": {
         "default": "Alt+Shift+S"
       },
-      "description": "Показать окошко с ответом на открытой странице теста"
+      "description": "Показать окошко с ответом на открытой странице"
     }
-  },
-  "content_scripts": [
-    {
-      "matches": [
-        "https://sdo.tusur.ru/*"
-      ],
-      "js": [
-        "content/page.js",
-        "content/auto.js"
-      ],
-      "run_at": "document_idle"
-    }
-  ]
+  }
 }

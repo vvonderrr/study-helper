@@ -1,5 +1,5 @@
-// Автоответ на страницах теста СДО: при открытии страницы считывает вопросы и показывает
-// маленькое окошко с ответами. Варианты в самом тесте НЕ подсвечиваются, ничего не выбирается
+// Окошко с ответом на странице теста. Само НЕ появляется: только по Alt+Shift+S или кнопке 🎯
+// (фон вставляет этот скрипт во вкладку и вызывает __tprRun). Варианты в самом тесте НЕ подсвечиваются, ничего не выбирается
 // и не нажимается — ответ только в окошке. Работает вместе с content/page.js (он находит вопросы).
 
 (() => {
@@ -229,21 +229,6 @@
     renderAnswers(res);
   }
 
-  async function start() {
-    try {
-      const { settings } = await chrome.storage.local.get('settings');
-      if (settings?.autoPage === false) return;
-    } catch {
-      return; // контекст расширения недоступен
-    }
-    if (!(await waitForQuestions())) return;
-    await new Promise((r) => setTimeout(r, SCAN_DELAY_MS));
-    if (!globalThis.__tprPage) return;
-    run(false);
-  }
-
   // Для кнопки 🎯: фон вызывает __tprRun(true) после вставки скрипта во вкладку
   globalThis.__tprRun = (manual = true) => run(false, manual);
-
-  start();
 })();
