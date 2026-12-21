@@ -1,0 +1,27 @@
+/* Окно ответов: маленькое, светлое, только текст */
+:root {
+  --text: #1f2328; --muted: #57606a; --border: #d0d7de; --bg: #fff; --head: #f6f8fa;
+  --ok: #1a7f45; --warn: #9a6b00; --err: #c0392b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
+header { display: flex; align-items: center; gap: 4px; padding: 4px 6px; background: var(--head); border-bottom: 1px solid var(--border); }
+.title { flex: 1; font-weight: 600; font-size: 12px; }
+.btn { border: none; background: transparent; cursor: pointer; font-size: 13px; padding: 2px 6px; border-radius: 5px; color: var(--muted); }
+.btn:hover { background: #e6e9ec; color: var(--text); }
+.btn:disabled { opacity: .4; cursor: default; }
+main { flex: 1; overflow-y: auto; padding: 8px 10px; }
+.status { color: var(--muted); }
+.error { color: var(--err); }
+ol { margin: 0; padding-left: 20px; }
+li { margin: 0 0 7px; }
+.q { display: block; color: var(--muted); font-size: 11.5px; }
+.a { font-weight: 600; color: var(--ok); }
+li.unsure .a { color: var(--warn); }
+li.unsure .a::after { content: "  (не уверена)"; font-weight: 400; font-size: 11px; }
+li.none .a { color: #8c959f; font-weight: 400; }
+footer { padding: 4px 10px; border-top: 1px solid #eaeef2; font-size: 11px; color: #8c959f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+footer:empty { display: none; }
+.dots::after { content: "…"; animation: d 1.2s steps(3, end) infinite; display: inline-block; width: 1em; overflow: hidden; vertical-align: bottom; }
+@keyframes d { from { width: 0 } to { width: 1em } }

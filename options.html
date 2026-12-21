@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>ТПР-Эксперт — настройки</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="wrap">
+    <h1>ТПР-Эксперт — настройки</h1>
+
+    <form id="form" novalidate>
+      <section>
+        <h2>Провайдер</h2>
+        <label class="radio"><input type="radio" name="provider" value="local"> Локальная модель (LM Studio / Ollama)</label>
+        <label class="radio"><input type="radio" name="provider" value="cloud"> Облако — Qwen, DeepSeek или другой OpenAI-совместимый сервис</label>
+        <label class="radio"><input type="radio" name="provider" value="anthropic"> Anthropic (Claude)</label>
+        <label class="radio"><input type="radio" name="provider" value="openai"> OpenAI</label>
+      </section>
+
+      <section data-provider="local">
+        <h2>Локальная модель</h2>
+        <label>Адрес сервера
+          <input id="localBaseUrl" type="text" spellcheck="false" placeholder="http://localhost:1234/v1">
+        </label>
+        <p class="hint">LM Studio: <code>http://localhost:1234/v1</code> · Ollama: <code>http://localhost:11434/v1</code></p>
+
+        <label>Модель
+          <span class="key-row">
+            <input id="localModel" type="text" list="localModels" spellcheck="false" placeholder="qwen/qwen3-vl-4b">
+            <datalist id="localModels"></datalist>
+            <button type="button" id="checkLocal">Проверить подключение</button>
+          </span>
+        </label>
+        <div id="localStatus" class="probe hidden"></div>
+
+        <label>Контекст модели, токенов (Context Length из LM Studio)
+          <input id="contextLength" type="number" min="2048" max="262144" step="1024">
+        </label>
+        <p class="hint">Должно совпадать со значением, выбранным при загрузке модели. По нему расширение обрезает старые сообщения, чтобы запрос влез в модель.</p>
+
+        <label>Токен (только если в LM Studio включено Require Authentication)
+          <span class="key-row">
+            <input id="localKey" type="password" autocomplete="off" spellcheck="false" placeholder="не обязательно">
+            <button type="button" class="toggle" data-target="localKey">Показать</button>
+          </span>
+        </label>
+      </section>
+
+      <section data-provider="cloud">
+        <h2>Облако</h2>
+        <label>Сервис
+          <select id="cloudPreset"></select>
+        </label>
+        <label>Адрес API
+          <input id="cloudBaseUrl" type="text" spellcheck="false" placeholder="https://…/v1">
+        </label>
+        <label>Модель (должна понимать изображения)
+          <input id="cloudModel" type="text" spellcheck="false">
+        </label>
+        <label>API-ключ
+          <span class="key-row">
+            <input id="cloudKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+            <button type="button" class="toggle" data-target="cloudKey">Показать</button>
+          </span>
+        </label>
+        <p class="hint" id="cloudKeysHint"></p>
+        <div class="kb-actions">
+          <button type="button" id="checkCloud">Проверить ключ</button>
+        </div>
+        <div id="cloudStatus" class="probe hidden"></div>
+        <p class="hint">Скриншоты и текст вопросов отправляются на серверы провайдера. Обрезайте шапку СДО с ФИО перед вставкой.</p>
+      </section>
+
+      <section data-provider="anthropic">
+        <h2>Anthropic</h2>
+        <label>API-ключ
+          <span class="key-row">
+            <input id="anthropicKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+            <button type="button" class="toggle" data-target="anthropicKey">Показать</button>
+          </span>
+        </label>
+        <label>Модель
+          <input id="anthropicModel" type="text" spellcheck="false" placeholder="claude-sonnet-5-5">
+        </label>
+      </section>
+
+      <section data-provider="openai">
+        <h2>OpenAI</h2>
+        <label>API-ключ
+          <span class="key-row">
+            <input id="openaiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+            <button type="button" class="toggle" data-target="openaiKey">Показать</button>
+          </span>
+        </label>
+        <label>Модель (должна поддерживать изображения)
+          <input id="openaiModel" type="text" spellcheck="false" placeholder="gpt-4o">
+        </label>
+      </section>
+
+      <section>
+        <h2>Генерация</h2>
+        <label>Режим ответа
+          <select id="answerMode">
+            <option value="short">Кратко — только итоговый ответ (решение считается скрыто)</option>
+            <option value="full">Подробно — пошаговый разбор с объяснениями</option>
+          </select>
+        </label>
+        <div class="grid">
+          <label>Температура (0–1)
+            <input id="temperature" type="number" min="0" max="1" step="0.05">
+          </label>
+          <label>Макс. токенов ответа
+            <input id="maxTokens" type="number" min="256" max="64000" step="256">
+          </label>
+          <label>Сообщений в контексте
+            <input id="historyLimit" type="number" min="2" max="100" step="1">
+          </label>
+        </div>
+        <p class="hint">Для расчётных задач лучше низкая температура (0–0,3): меньше арифметических «фантазий».</p>
+        <label class="radio"><input type="checkbox" id="autoPage"> Автоответ на тестах sdo.tusur.ru</label>
+        <p class="hint">При открытии страницы теста расширение само читает вопрос и показывает в углу маленькое окошко с ответом (варианты в тесте не подсвечиваются). Окошко можно свернуть, перетащить или закрыть. Ответы на уже решённые вопросы берутся из кэша — токены не тратятся.</p>
+      </section>
+
+      <div class="actions">
+        <button type="submit" class="primary">Сохранить</button>
+        <span id="status" class="status" role="status"></span>
+      </div>
+    </form>
+
+    <section id="kbSection">
+      <h2>База знаний</h2>
+      <p class="hint">Лекции и решённые задачи в PDF, TXT или MD. На каждый вопрос расширение находит подходящие фрагменты и передаёт их модели — ответы будут по вашим материалам.</p>
+      <label class="radio"><input type="checkbox" id="useKb"> Использовать базу знаний при ответах</label>
+      <div class="kb-actions">
+        <button type="button" id="kbAdd" class="primary">Добавить файлы…</button>
+        <input type="file" id="kbFiles" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" multiple hidden>
+        <span id="kbProgress" class="status"></span>
+      </div>
+      <ul id="kbList" class="kb-list"></ul>
+      <div class="kb-search">
+        <label>Проверить поиск
+          <span class="key-row">
+            <input id="kbQuery" type="text" placeholder="например: критерий Сэвиджа">
+            <button type="button" id="kbTest">Найти</button>
+          </span>
+        </label>
+        <div id="kbResults" class="probe hidden"></div>
+      </div>
+    </section>
+
+    <section class="danger-zone">
+      <h2>Данные</h2>
+      <p class="hint">Настройки и диалоги хранятся только локально в <code>chrome.storage.local</code> этого профиля браузера, без шифрования.</p>
+      <button id="clearAll" type="button" class="danger">Удалить все диалоги</button>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

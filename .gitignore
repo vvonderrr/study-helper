@@ -1,0 +1,8 @@
+# Ключ DeepSeek — НИКОГДА не выкладывать
+my-key.txt
+
+# Архивы сборок и системный мусор
+*.zip
+.DS_Store
+Thumbs.db
+desktop.ini

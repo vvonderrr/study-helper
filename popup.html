@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ТПР-Эксперт</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button id="btnHistory" class="icon-btn" title="Диалоги" aria-label="Диалоги">☰</button>
+      <div class="title-wrap">
+        <div id="chatTitle" class="title">ТПР-Эксперт</div>
+        <div id="modelLabel" class="subtitle"></div>
+      </div>
+      <button id="btnPage" class="icon-btn" title="Найти ответы на этой странице (Alt+Shift+S)" aria-label="Найти ответы на странице">🎯</button>
+      <button id="btnMode" class="mode-chip" title="Режим ответа: кратко — только итог, подробно — с разбором">Кратко</button>
+      <button id="btnNew" class="icon-btn" title="Новый диалог" aria-label="Новый диалог">＋</button>
+      <button id="btnSettings" class="icon-btn" title="Настройки" aria-label="Настройки">⚙</button>
+    </header>
+
+    <aside id="historyPanel" class="history hidden" aria-label="Список диалогов">
+      <div class="history-head">Диалоги</div>
+      <ul id="historyList" class="history-list"></ul>
+    </aside>
+
+    <div id="banner" class="banner hidden"></div>
+    <div id="pageBar" class="page-bar hidden" aria-live="polite"></div>
+
+    <main id="messages" class="messages" aria-live="polite"></main>
+
+    <footer class="composer">
+      <div id="attachments" class="attachments"></div>
+      <div class="composer-row">
+        <button id="btnAttach" class="icon-btn" title="Прикрепить изображение (или Ctrl+V / перетащить)" aria-label="Прикрепить изображение">📎</button>
+        <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+        <textarea id="input" rows="1" placeholder="Вопрос или скриншот (Ctrl+V)…"></textarea>
+        <button id="btnSend" class="send-btn" title="Отправить" aria-label="Отправить">➤</button>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+    <div id="lightbox" class="lightbox hidden"><img id="lightboxImg" alt="Изображение"></div>
+    <div id="dropOverlay" class="drop-overlay hidden">Отпустите, чтобы прикрепить</div>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
